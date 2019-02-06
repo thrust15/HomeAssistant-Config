@@ -20,7 +20,7 @@ cameradoorbell:
         data:
           attachment:
             content-type: jpeg
-            url: https://hass.example.com/local/frontdoor.jpg
+            url: !secret frontdoorurl
 doorbellpause:
   sequence:
     - condition: state
