@@ -43,7 +43,7 @@ logger:
 
 # Enable Home Assistant API
 api:
-  services:
+  actions:
     service: set_dsmr_key
     variables:
       private_key: string
@@ -59,6 +59,8 @@ api:
             private_key.copy(id(stored_decryption_key), 32);
           id(dsmr_instance).set_decryption_key(private_key);
 
+  encryption:
+    key: !secret slimmelezer__encryption_key
 ota:
   - platform: esphome
 
