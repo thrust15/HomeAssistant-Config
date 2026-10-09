@@ -25,6 +25,7 @@ api:
 # Enable over-the-air updates.
 ota:
   - platform: esphome
+    encryption:
 
 # Enable Web server.
 web_server:
