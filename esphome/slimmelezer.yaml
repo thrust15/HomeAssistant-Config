@@ -63,6 +63,7 @@ api:
     key: !secret slimmelezer__encryption_key
 ota:
   - platform: esphome
+    encryption:
 
 dashboard_import:
   package_import_url: github://zuidwijk/dsmr/slimmelezer.yaml@main
