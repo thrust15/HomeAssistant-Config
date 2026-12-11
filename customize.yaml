@@ -22,8 +22,6 @@ binary_sensor.badkamer:
   device_class: motion
 binary_sensor.hal:
   device_class: motion
-binary_sensor.overloop:
-  device_class: motion
 binary_sensor.woonkamer_donker:
   device_class: light
 binary_sensor.kast:
@@ -50,8 +48,6 @@ sensor.kast_licht:
   device_class: illuminance
 sensor.kast_temperatuur:
   device_class: temperature
-sensor.overloop_licht:
-  device_class: illuminance
 sensor.overloop_temperatuur:
   device_class: temperature
 sensor.slaapkamer_licht:

@@ -1,0 +1,23 @@
+# Moved out of automations.yaml so base_url can come from secrets.yaml.
+# Edit here, not in the UI editor.
+- id: '1699281365435'
+  alias: Frigate personen Nik
+  description: ''
+  use_blueprint:
+    path: SgtBatten/Stable.yaml
+    input:
+      camera:
+      - camera.front
+      - camera.back
+      labels:
+      - person
+      base_url: !secret base_url
+      message: '{{ label }} detected - {{ camera_name }}'
+      alert_once: true
+      update_thumbnail: true
+      tap_action: '{{base_url}}/api/frigate/notifications/{{id}}/{{camera}}/clip.mp4'
+      notify_device: 31af59c8c865819c2952f4cc073404f6
+      presence_filter:
+      - ''
+      attachment_2: '{{base_url}}/api/frigate{{client_id}}/notifications/{{review_id}}/review_preview.gif'
+      final_update: true

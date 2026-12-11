@@ -50,3 +50,11 @@ esphome/*
 !esphome/.gitignore
 themes
 frigate copy.yml
+
+# Local caches and tool state
+.cache/
+.claudecode/
+.ha_run.lock
+# Upgrade backups and old configs (contain credentials)
+backup-*/
+frigate.yml.old

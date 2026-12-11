@@ -47,52 +47,29 @@
     service: script.turn_on
     entity_id: script.climate_temperature
 
-#- alias: Thermostaat uit indien achterdeur open
-#  trigger:
-#    platform: state
-#    entity_id: binary_sensor.achterdeur
-#    from: 'off'
-#    to: 'on'
-#    for:
-#      minutes: 3
-#  action:
-#    - service: climate.set_hvac_mode
-#      data:
-#        hvac_mode: 'off'
-#
-#- alias: Thermostaat aan indien achterdeur dicht
-#  trigger:
-#    platform: state
-#    entity_id: binary_sensor.achterdeur
-#    from: 'on'
-#    to: 'off'
-#    for:
-#      minutes: 3
-#  action:
-#    - service: script.turn_on
-#      entity_id: script.home_climate
-
-- alias: Bijna thuis thermostaat aan
+- alias: Thermostaat uit indien achterdeur open
   trigger:
-    platform: numeric_state
-    entity_id: 
-      - sensor.nik_to_home
-      - sensor.dionne_to_home
-    below: 20
-  condition:
-    condition: and
-    conditions:
-      - condition: state
-        entity_id: group.actief
-        state: 'off'
-      - condition: time
-        before: '21:30:00'
-        after: '09:00:00'
+    platform: state
+    entity_id: binary_sensor.achterdeur_sensor_contact
+    from: 'off'
+    to: 'on'
+    for:
+      minutes: 1
   action:
     - service: climate.set_hvac_mode
       entity_id: climate.living_room_nest
       data:
-        hvac_mode: 'heat'
+        hvac_mode: 'off'
 
-  
+- alias: Thermostaat aan indien achterdeur dicht
+  trigger:
+    platform: state
+    entity_id: binary_sensor.achterdeur_sensor_contact
+    from: 'on'
+    to: 'off'
+    for:
+      minutes: 1
+  action:
+    - service: script.turn_on
+      entity_id: script.home_climate
 

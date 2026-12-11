@@ -64,7 +64,7 @@
     platform: state
     entity_id:
       - binary_sensor.hal
-#      - binary_sensor.woonkamer this is in Node-red in the motion sensor living room flow
+#      - binary_sensor.woonkamer_woonkamer_sensor_presence_sensor_1 this is in Node-red in the motion sensor living room flow
     from: 'off'
     to: 'on'
   condition:
@@ -79,13 +79,13 @@
   trigger:
     platform: state
     entity_id:
-      - binary_sensor.overloop
+      - binary_sensor.overloop_sensor_occupancy
       - binary_sensor.slaapkamer
       - binary_sensor.slaapkamer_raam
-      - binary_sensor.overloop
+      - binary_sensor.overloop_sensor_occupancy
       - binary_sensor.badkamer
       - binary_sensor.kast
-      - binary_sensor.woonkamer
+      - binary_sensor.woonkamer_woonkamer_sensor_presence_sensor_1
       - binary_sensor.hal
     to: 'on'
   condition:
@@ -96,20 +96,64 @@
       value_template: >
         {{not ((trigger.entity_id == 'binary_sensor.hal'
         or
-          trigger.entity_id == 'binary_sensor.woonkamer')
+          trigger.entity_id == 'binary_sensor.woonkamer_woonkamer_sensor_presence_sensor_1')
         and
-          states.vacuum.robbie.state == 'cleaning')}}
+          is_state('vacuum.robbie', 'cleaning'))}}
   action:
     service: alarm_control_panel.alarm_trigger
     entity_id: alarm_control_panel.home_alarm
 
-- alias: sent notification when state changes
+- alias: send notification when state changes
   trigger:
     platform: state
     entity_id: alarm_control_panel.home_alarm
   action:
-    service: notify.nik_telegram
-    data_template:
+    action: notify.send_message
+    target:
+      entity_id: notify.nik_798509278
+    data:
       message: "alarm state changed to `{{trigger.to_state.state}}`"
+
+- alias: thuiswerken
+  trigger:
+    - platform: state
+      entity_id: person.dionne
+    - platform: state
+      entity_id: person.nik
+    - platform: time
+      at: "09:00:00"
+    - platform: time
+      at: "18:00:00"
+  action:
+      choose:
+      - conditions:
+          - condition: not
+            conditions:
+              - alias: "Dionne not home"
+                condition: state
+                entity_id: person.dionne
+                state: "home"
+          - alias: "Nik home"
+            condition: state
+            entity_id: person.nik
+            state: "home"
+          - alias: "working hours"
+            condition: time
+            after: "09:00:00"
+            before: "18:00:00"
+          - alias: "workday"
+            condition: state
+            entity_id: binary_sensor.workday_sensor
+            state: "on"
+        sequence:
+          - alias: "Turn on thuiswerken"
+            service: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.thuiswerken
+      default:
+          - alias: "Turn off thuiswerken"
+            service: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.thuiswerken
 
 

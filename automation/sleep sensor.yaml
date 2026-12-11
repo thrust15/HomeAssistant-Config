@@ -1,43 +1,123 @@
-- alias: Dionne slaapt
+# - alias: Dionne slaapt
+#   trigger:
+#     platform: numeric_state
+#     entity_id: sensor.slaapkamer_stekker_dionne_power
+#     above: 0.0
+#     for:
+#       seconds: 5
+#   action:
+#     service: input_boolean.turn_off
+#     entity_id: input_boolean.dionne_wakker
+
+# - alias: Dionne wakker 15 min
+#   trigger:
+#     platform: state
+#     entity_id: sensor.slaapkamer_stekker_dionne_power
+#     to: '0.0'
+#     for:
+#       minutes: 15
+#   action:
+#     service: input_boolean.turn_on
+#     entity_id: input_boolean.dionne_wakker
+
+- id: 'dionneslaapt'
+  alias: Dionne slaapt
+  description: ''
   trigger:
-    platform: numeric_state
+  - platform: numeric_state
     entity_id: sensor.slaapkamer_stekker_dionne_power
-    above: 0.0
-    for:
-      seconds: 5
-  action:
-    service: input_boolean.turn_off
-    entity_id: input_boolean.dionne_wakker
-
-- alias: Dionne wakker 15 min
-  trigger:
-    platform: state
+    above: '5'
+    for: 0:00:05
+  - platform: state
+    entity_id: sensor.iphone_van_dionne_battery_state
+    to: Charging
+  condition:
+  - condition: state
+    entity_id: sensor.iphone_van_dionne_battery_state
+    state: Charging
+  - condition: numeric_state
     entity_id: sensor.slaapkamer_stekker_dionne_power
-    to: '0.0'
-    for:
-      minutes: 15
+    above: '2'
   action:
-    service: input_boolean.turn_on
-    entity_id: input_boolean.dionne_wakker
+  - service: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.dionne_wakker
+  mode: single
 
-- alias: Nik slaapt
+- id: 'dionnewakker'
+  alias: Dionne Wakker
+  description: ''
   trigger:
-    platform: numeric_state
-    entity_id: sensor.slaapkamer_stekker_nik_power
-    above: 0.5
-    for:
-      seconds: 5
+  - platform: state
+    entity_id: sensor.iphone_van_dionne_battery_state
+    to: Not Charging
+  condition: []
   action:
-    service: input_boolean.turn_off
-    entity_id: input_boolean.nik_wakker
+  - service: input_boolean.turn_on
+    target:
+      entity_id:
+      - input_boolean.dionne_wakker
+    data: {}
+  mode: single
 
-- alias: Nik wakker 15 min
+- id: '1618168952958'
+  alias: Nik slaapt
+  description: ''
   trigger:
-    platform: numeric_state
+  - platform: numeric_state
     entity_id: sensor.slaapkamer_stekker_nik_power
-    below: 0.5
-    for:
-      minutes: 15
+    above: '5'
+    for: 0:00:05
+  - platform: state
+    entity_id: sensor.iphone_van_nik_battery_state
+    to: Charging
+  condition:
+  - condition: state
+    entity_id: sensor.iphone_van_nik_battery_state
+    state: Charging
+  - condition: numeric_state
+    entity_id: sensor.slaapkamer_stekker_nik_power
+    above: '2'
   action:
-    service: input_boolean.turn_on
-    entity_id: input_boolean.nik_wakker
+  - service: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.nik_wakker
+  mode: single
+
+- id: '1618169039820'
+  alias: Nik Wakker
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.iphone_van_nik_battery_state
+    to: Not Charging
+  condition: []
+  action:
+  - service: input_boolean.turn_on
+    target:
+      entity_id:
+      - input_boolean.nik_wakker
+    data: {}
+  mode: single
+
+# - alias: Nik slaapt
+#   trigger:
+#     platform: numeric_state
+#     entity_id: sensor.slaapkamer_stekker_nik_power
+#     above: 0.5
+#     for:
+#       seconds: 5
+#   action:
+#     service: input_boolean.turn_off
+#     entity_id: input_boolean.nik_wakker
+
+# - alias: Nik wakker 15 min
+#   trigger:
+#     platform: numeric_state
+#     entity_id: sensor.slaapkamer_stekker_nik_power
+#     below: 0.5
+#     for:
+#       minutes: 15
+#   action:
+#     service: input_boolean.turn_on
+#     entity_id: input_boolean.nik_wakker

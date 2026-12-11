@@ -1,0 +1,13 @@
+# Moved from switch.yaml (legacy platform: template) on 2026-10-09.
+- switch:
+    - name: Babyfoon
+      default_entity_id: switch.babyfoon
+      state: "{{not is_state('binary_sensor.ffmpeg_noise', 'unavailable') }}"
+      turn_on:
+        action: ffmpeg.start
+        data:
+          entity_id: binary_sensor.ffmpeg_noise
+      turn_off:
+        action: ffmpeg.stop
+        data:
+          entity_id: binary_sensor.ffmpeg_noise

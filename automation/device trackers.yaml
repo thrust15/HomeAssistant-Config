@@ -6,8 +6,10 @@
       from: 'not_home'
       to: 'home'
   action:
-    - service: notify.nik_telegram
-      data_template:
+    - action: notify.send_message
+      target:
+        entity_id: notify.nik_798509278
+      data:
         title: '{{ trigger.to_state.object_id | capitalize }} staat voor de deur'
         message: '{{ trigger.to_state.object_id | capitalize }} staat voor de deur'
 

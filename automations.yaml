@@ -20,7 +20,7 @@
       light_target:
         entity_id: light.wc
       no_motion_wait: '3'
-      illuminance_entity: sensor.illuminance_wc
+      illuminance_entity: sensor.wc_sensor_illuminance
       light_color_temperature: '400'
       high_illuminance_threshold: '40'
       turn_light_off: true
@@ -31,35 +31,29 @@
   trigger:
   - type: no_motion
     platform: device
-    device_id: 3978a19b701f4163ea44d277b358a148
-    entity_id: binary_sensor.babykamer
+    device_id: 33c6f1c34825fb8a4406b450ed1aaa18
+    entity_id: 498ab6c4cfa301ca2e5158ad5f9260b2
     domain: binary_sensor
     for:
       hours: 0
-      minutes: 2
+      minutes: 5
       seconds: 0
-      milliseconds: 0
   condition:
   - condition: device
     type: is_on
     device_id: b24c2edb85764923846a3bd10ebe9dbb
-    entity_id: light.babykamer
+    entity_id: 391878849264fc714f23e48137a2a06a
     domain: light
   action:
   - type: turn_off
     device_id: b24c2edb85764923846a3bd10ebe9dbb
-    entity_id: light.babykamer
+    entity_id: 391878849264fc714f23e48137a2a06a
     domain: light
   mode: single
 - id: '1649147181462'
   alias: Firealarm Smoke detected
   description: ''
   trigger:
-  - type: smoke
-    platform: device
-    device_id: b62bd122651666f90d498e8be0a400e2
-    entity_id: binary_sensor.rookmelder_keuken_smoke_alarm_smoke_detected
-    domain: binary_sensor
   - type: smoke
     platform: device
     device_id: 408ea91b62274b73d8ab44479c40ec3f
@@ -70,28 +64,34 @@
     device_id: 4eb3684153a1b21e7626084e60014a55
     entity_id: binary_sensor.rookmelder_zolder_smoke_alarm_smoke_detected
     domain: binary_sensor
+  - type: smoke
+    platform: device
+    device_id: 9aeed688b37fca5145d00aad83b2640e
+    entity_id: binary_sensor.rookmelder_keuken_smoke_detected
+    domain: binary_sensor
   condition: []
   action:
-  - service: notify.mobile_app_iphone
-    data:
-      title: BRAND!
-      message: Rookmelder gaat af
+  - parallel:
+    - service: notify.mobile_app_iphone_van_nik
       data:
-        push:
-          sound:
-            name: Alarm_Haptic.caf
-            critical: 1
-            volume: 1
-  - service: notify.mobile_app_iphone_van_dionne
-    data:
-      title: BRAND!
-      message: Rookmelder gaat af
+        title: BRAND!
+        message: Rookmelder gaat af
+        data:
+          push:
+            sound:
+              name: Alarm_Haptic.caf
+              critical: 1
+              volume: 1
+    - service: notify.mobile_app_iphone_van_dionne
       data:
-        push:
-          sound:
-            name: Alarm_Haptic.caf
-            critical: 1
-            volume: 1
+        title: BRAND!
+        message: Rookmelder gaat af
+        data:
+          push:
+            sound:
+              name: Alarm_Haptic.caf
+              critical: 1
+              volume: 1
   mode: single
 - id: '1664182591940'
   alias: Zolder slaapkamer licht aan/uit
@@ -103,7 +103,7 @@
       light_target:
         entity_id: light.zolder_slaapkamer
       no_motion_wait: 2
-      illuminance_entity: sensor.lumi_lumi_sensor_motion_aq2_illuminance_2
+      illuminance_entity: sensor.zolder_slaapkamer_sensor_illuminance
       light_brightness: 60
       person_1: person.nik
       person_2: person.dionne
@@ -117,7 +117,7 @@
       light_target:
         entity_id: light.washok
       no_motion_wait: 0
-      illuminance_entity: sensor.washok_licht
+      illuminance_entity: sensor.washok_sensor_illuminance
       light_brightness: 60
       person_1: person.nik
       person_2: person.dionne
@@ -129,12 +129,12 @@
   trigger:
   - type: no_motion
     platform: device
-    device_id: 27d53bafbacc991083c9a75046ab0d34
-    entity_id: binary_sensor.kleine_babykamer
+    device_id: a7a8c1471311fd49296c86efc85ffa55
+    entity_id: 86b42c0aba9a3da6840443ee22dad6f0
     domain: binary_sensor
     for:
       hours: 0
-      minutes: 2
+      minutes: 5
       seconds: 0
   condition:
   - condition: device
@@ -147,133 +147,6 @@
     device_id: b409c71285f1a02f7fab03e079583728
     entity_id: light.strijkkamer
     domain: light
-  mode: single
-- id: '1669554831191'
-  alias: Vitamines Fien
-  description: ''
-  trigger:
-  - platform: state
-    entity_id:
-    - input_boolean.vitamines_gegeven
-    from: 'off'
-    to: 'on'
-    id: gave_vitamines
-  - platform: time
-    at: 06:00:00
-    id: reset
-  - platform: state
-    entity_id:
-    - binary_sensor.woonkamer
-    from: 'off'
-    to: 'on'
-    id: motion
-  condition: []
-  action:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: motion
-      - condition: state
-        entity_id: alarm_control_panel.home_alarm
-        state: disarmed
-      - condition: state
-        entity_id: input_boolean.vitamines_gegeven
-        state: 'off'
-      sequence:
-      - choose:
-        - conditions:
-          - condition: state
-            entity_id: light.keuken_5
-            state: 'on'
-          sequence:
-          - service: light.turn_on
-            data:
-              color_name: mediumvioletred
-            target:
-              entity_id: light.keuken_1
-        default:
-        - service: light.turn_on
-          data:
-            color_name: mediumvioletred
-            brightness: 255
-          target:
-            entity_id: light.keuken_1
-      - condition: time
-        before: 00:00:00
-        after: '12:00:00'
-      - service: light.turn_on
-        data:
-          flash: long
-        target:
-          entity_id: light.keuken_1
-    - conditions:
-      - condition: trigger
-        id: gave_vitamines
-      sequence:
-      - alias: hoe kopieer ik de lamp
-        choose:
-        - conditions:
-          - condition: state
-            entity_id: light.keuken_5
-            state: 'off'
-          sequence:
-          - service: light.turn_off
-            entity_id: light.keuken_1
-        - conditions:
-          - condition: state
-            entity_id: light.keuken_5
-            state: 'on'
-          sequence:
-          - alias: Kopier lamp
-            choose:
-            - conditions:
-                condition: state
-                entity_id: light.keuken_5
-                attribute: color_mode
-                state: color_temp
-              sequence:
-              - service: light.turn_on
-                entity_id: light.keuken_1
-                data_template:
-                  brightness: '{{state_attr("light.keuken_5", "brightness")}}'
-                  color_temp: '{{state_attr("light.keuken_5", "color_temp")}}'
-            - conditions:
-                condition: state
-                entity_id: light.keuken_5
-                attribute: color_mode
-                state: xy
-              sequence:
-                service: light.turn_on
-                entity_id: light.keuken_1
-                data_template:
-                  brightness: '{{state_attr("light.keuken_5", "brightness")}}'
-                  xy_color:
-                  - '{{state_attr("light.keuken_5", "xy_color")[0]}}'
-                  - '{{state_attr("light.keuken_5", "xy_color")[1]}}'
-    - conditions:
-      - condition: trigger
-        id: reset
-      sequence:
-      - service: input_boolean.turn_off
-        data: {}
-        target:
-          entity_id: input_boolean.vitamines_gegeven
-  mode: single
-- id: '1669888891385'
-  alias: Tag Nik is scanned
-  description: ''
-  trigger:
-  - platform: tag
-    tag_id: 586b279f-53b3-4b96-9c9f-cc76963806b4
-  condition: []
-  action:
-  - service: media_player.play_media
-    data:
-      media_content_type: playlist
-      media_content_id: spotify:playlist:6woKGopyZEzZEO0Itmgwtp
-      enqueue: play
-    target:
-      entity_id: media_player.studeerkamer
   mode: single
 - id: '1670683085875'
   alias: plantjes water
@@ -290,7 +163,7 @@
     id: reset
   - platform: state
     entity_id:
-    - binary_sensor.woonkamer
+    - binary_sensor.woonkamer_woonkamer_sensor_presence_sensor_1
     from: 'off'
     to: 'on'
     id: motion
@@ -372,7 +245,7 @@
                 entity_id: light.keuken_2
                 data_template:
                   brightness: '{{state_attr("light.keuken_5", "brightness")}}'
-                  color_temp: '{{state_attr("light.keuken_5", "color_temp")}}'
+                  color_temp_kelvin: '{{state_attr("light.keuken_5", "color_temp_kelvin")}}'
             - conditions:
                 condition: state
                 entity_id: light.keuken_5
@@ -419,27 +292,6 @@
       source_lamp: light.bank
       target_lamp: light.haldeur
   mode: single
-- id: '1673353448401'
-  alias: Frigate notification front
-  description: ''
-  use_blueprint:
-    path: hunterjm/frigate_0.10_notification.yaml
-    input:
-      camera: front
-      base_url: !secret base_url
-      notify_group: all_ios
-      zones: {}
-      labels:
-      - person
-- id: '1673365422069'
-  alias: Frigate notification Back
-  description: ''
-  use_blueprint:
-    path: hunterjm/frigate_0.10_notification.yaml
-    input:
-      camera: back
-      base_url: !secret base_url
-      notify_group: all_ios
 - id: '1674039819138'
   alias: Schuur licht
   description: ''
@@ -450,4 +302,389 @@
       no_motion_wait: 1
       light_target:
         entity_id: light.schuur
-      illuminance_entity: sensor.schuur_illuminance
+      illuminance_entity: sensor.schuur_sensor_illuminance
+- id: '1675864095832'
+  alias: Uptime
+  description: ''
+  trigger:
+  - platform: time_pattern
+    minutes: /1
+    seconds: 30
+  condition: []
+  action:
+  - service: rest_command.nik_uptimekuma
+    data: {}
+  mode: single
+- id: '1678701035718'
+  alias: Dionne gaat weg bij
+  description: ''
+  trigger:
+  - platform: zone
+    entity_id: person.dionne
+    zone: zone.kindergarden_haarlem
+    event: enter
+  - platform: zone
+    entity_id: person.dionne
+    zone: zone.kindergarden_haarlem
+    event: leave
+  - platform: zone
+    entity_id: person.dionne
+    zone: zone.kindergarden_hoofddorp_floriande
+    event: leave
+  condition: []
+  action:
+  - variables:
+      event: '{{ ''vertrekt van'' if trigger.event == ''leave'' else ''komt aan bij''
+        }}'
+      person: '{{ trigger.to_state.attributes.friendly_name }}'
+      zone: '{{ trigger.zone.attributes.friendly_name }}'
+  - service: notify.mobile_app_iphone_van_nik
+    data:
+      message: '{{ person + '' '' + event + '' '' + zone }}
+
+        '
+  mode: single
+- id: '1689600933802'
+  alias: Mobile App Actions
+  description: ''
+  trigger:
+  - platform: event
+    event_type: ios.action_fired
+    event_data: {}
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{trigger.event.data.actionName == "Fien Vitamines"}}'
+      sequence:
+      - service: input_boolean.turn_on
+        data: {}
+        target:
+          entity_id: input_boolean.vitamines_gegeven
+    - conditions:
+      - condition: template
+        value_template: '{{trigger.event.data.actionName == "Planten water"}}'
+      sequence:
+      - service: input_boolean.turn_on
+        data: {}
+        target:
+          entity_id: input_boolean.plantjes_water
+    - conditions:
+      - condition: template
+        value_template: '{{trigger.event.data.actionName == "Robbie keuken"}}'
+      sequence:
+      - service: mqtt.publish
+        data:
+          topic: Robbie/Robbie/MapSegmentationCapability/clean/set
+          payload: '{"segment_ids": [6], "iterations": 1, "customOrder": true}'
+        target: {}
+    default:
+    - service: system_log.write
+      data:
+        level: warning
+        message: 'Unknown action triggered: {{trigger.event.data}}'
+  mode: single
+- id: '1690975048128'
+  alias: Achterdeur test
+  description: ''
+  trigger:
+  - type: opened
+    platform: device
+    device_id: a1566b18e9493cd09d44592f0258d4ca
+    entity_id: e7d556713acddfaa7c1dae955aedc450
+    domain: binary_sensor
+    id: open
+  - type: not_opened
+    platform: device
+    device_id: a1566b18e9493cd09d44592f0258d4ca
+    entity_id: e7d556713acddfaa7c1dae955aedc450
+    domain: binary_sensor
+    id: dicht
+  condition: []
+  action:
+  - service: notify.mobile_app_iphone_van_nik
+    data:
+      message: Achterdeur is {{trigger.id}}
+  mode: single
+- id: '1700579572331'
+  alias: Zolder kantoor Dimmer
+  description: ''
+  use_blueprint:
+    path: CrazyCoder/zigbee2mqtt_hue_dimmer_v2.yaml
+    input:
+      helper_last_controller_event: input_text.zolder_kantoor_dimmer
+      action_sensor: sensor.zolder_kantoor_dimmer_action
+      on_press_release:
+      - service: light.toggle
+        data:
+          transition: 2
+          brightness_pct: 80
+        target:
+          entity_id:
+          - light.zolder_kantoor
+          - light.zolder_kantoor_bureaulamp
+      up_press_release:
+      - service: light.turn_on
+        data:
+          brightness_step_pct: 10
+          transition: 1
+        target:
+          entity_id:
+          - light.zolder_kantoor
+          - light.zolder_kantoor_bureaulamp
+      down_press_release:
+      - service: light.turn_on
+        data:
+          brightness_step_pct: -10
+          transition: 1
+        target:
+          entity_id:
+          - light.zolder_kantoor
+          - light.zolder_kantoor_bureaulamp
+- id: '1701448121675'
+  alias: Test dimmer switch
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.zolder_kantoor_dimmer_action
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{trigger.to_state.state == "off_press_release"}}'
+      sequence:
+      - service: input_text.set_value
+        data:
+          value: off_press_release 1
+        target:
+          entity_id: input_text.dimmer_switch_test
+  mode: single
+- id: '1709444301467'
+  alias: Tijd van de zon
+  description: ''
+  trigger:
+  - platform: time
+    at: 07:00:00
+  condition: []
+  action:
+  - service: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: light.lamp_noud
+  mode: single
+- id: '1714585269599'
+  alias: Fien huilt
+  description: ''
+  trigger:
+  - type: sound
+    platform: device
+    device_id: 9e0b495ac3cd410815e434a302b23e36
+    entity_id: d715328f54758eb1aa48b804dd7eeab8
+    domain: binary_sensor
+  condition: []
+  action:
+  - service: notify.mobile_app_iphone_van_nik
+    metadata: {}
+    data:
+      message: Fien huilt
+  mode: single
+- id: '1714585541335'
+  alias: Noud huilt
+  description: ''
+  trigger:
+  - type: sound
+    platform: device
+    device_id: 7953fb2eb2fe7190b927bf39e3c19823
+    entity_id: 38f6775629b2c2a9058ed1a19a44b08a
+    domain: binary_sensor
+  condition: []
+  action:
+  - service: notify.mobile_app_iphone_van_nik
+    metadata: {}
+    data:
+      message: Noud huilt
+  mode: single
+- id: '1715952345126'
+  alias: Zonnescherm naar binnen bij regen
+  description: ''
+  trigger:
+  - platform: numeric_state
+    entity_id:
+    - sensor.buienradar_precipitation_forecast_total
+    above: 0
+  condition:
+  - condition: state
+    entity_id: cover.zonnescherm
+    state: open
+  action:
+  - action: cover.close_cover
+    target:
+      entity_id: cover.zonnescherm
+  - action: notify.mobile_app_iphone_van_nik
+    data:
+      title: Het gaat regenen
+      message: Het zonnescherm gaat dicht
+  mode: single
+- id: '1734191689231'
+  alias: Kerstverlichting voor
+  description: ''
+  triggers:
+  - trigger: time
+    at: 00:00:00
+    id: 12uur
+  - trigger: state
+    entity_id:
+    - alarm_control_panel.home_alarm
+    from: disarmed
+    id: fromdisarmed
+  - trigger: state
+    entity_id:
+    - alarm_control_panel.home_alarm
+    to: disarmed
+    id: todisarmed
+  - trigger: sun
+    event: sunrise
+    offset: 0
+    id: sunrise
+  - trigger: sun
+    event: sunset
+    offset: 0
+    id: sunset
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - sunset
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        data: {}
+        target:
+          entity_id: switch.kerstverlichting_voor
+    - conditions:
+      - condition: trigger
+        id:
+        - sunrise
+      sequence:
+      - action: switch.turn_off
+        metadata: {}
+        data: {}
+        target:
+          entity_id: switch.kerstverlichting_voor
+    - conditions:
+      - condition: trigger
+        id:
+        - fromdisarmed
+      - condition: time
+        after: 00:00:00
+        before: 07:00:00
+      sequence:
+      - action: switch.turn_off
+        metadata: {}
+        data: {}
+        target:
+          entity_id: switch.kerstverlichting_voor
+    - conditions:
+      - condition: trigger
+        id:
+        - todisarmed
+      - condition: sun
+        before: sunrise
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        data: {}
+        target:
+          entity_id: switch.kerstverlichting_voor
+    - conditions:
+      - condition: trigger
+        id:
+        - 12uur
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: alarm_control_panel.home_alarm
+          state: disarmed
+      sequence:
+      - action: switch.turn_off
+        metadata: {}
+        data: {}
+        target:
+          entity_id: switch.kerstverlichting_voor
+  mode: single
+- id: '1738089411446'
+  alias: Nachtlampje Noud
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - light.zolder_slaapkamer_4
+    from: 'on'
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 1
+  - trigger: time
+    at: 07:00:01
+  conditions:
+  - condition: time
+    after: '18:30:00'
+    before: 07:30:00
+  actions:
+  - choose:
+    - conditions:
+      - condition: time
+        after: '18:30:00'
+        before: 07:00:00
+      sequence:
+      - action: light.turn_on
+        metadata: {}
+        data:
+          color_name: yellow
+          brightness_pct: 1
+          transition: 10
+        target:
+          entity_id: light.zolder_slaapkamer_4
+        enabled: true
+    default:
+    - action: light.turn_on
+      metadata: {}
+      data:
+        transition: 10
+        brightness_pct: 1
+        color_name: green
+      target:
+        entity_id: light.zolder_slaapkamer_4
+  mode: single
+- id: '1738153544569'
+  alias: Zolder slaapkamer licht uit indien geen beweging
+  description: ''
+  triggers:
+  - type: not_occupied
+    device_id: 84742c4766ebf26d08089d5d5e78c285
+    entity_id: a8a507294c1c416acd1cd319315601c9
+    domain: binary_sensor
+    trigger: device
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  conditions:
+  - condition: device
+    type: is_on
+    device_id: 78af4bd4467577511f06165ead4c40aa
+    entity_id: 1e2de1c56fd59ed4d481eef25e9550ba
+    domain: light
+  actions:
+  - type: turn_off
+    device_id: 78af4bd4467577511f06165ead4c40aa
+    entity_id: 1e2de1c56fd59ed4d481eef25e9550ba
+    domain: light
+  mode: single

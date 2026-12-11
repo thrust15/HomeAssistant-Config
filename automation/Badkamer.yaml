@@ -54,16 +54,20 @@
               after: '23:00:00'
         sequence:
           - alias: "dim lights badkmaer"
-            service: hue.hue_activate_scene
+            service: light.turn_on
+            entity_id: light.badkamer
             data:
-              group_name: Badkamer
-              scene_name: Nachtlampje
+              transition: 1
+              color_temp_kelvin: 2000
+              brightness_pct: 1
       default:
         - alias: "turn on light normally"
-          service: hue.hue_activate_scene
+          service: light.turn_on
+          entity_id: light.badkamer
           data:
-            group_name: Badkamer
-            scene_name: Lezen
+            transition: 1
+            color_temp_kelvin: 3000
+            brightness_pct: 100
 
 - alias: badkamer licht uit geen beweging
   id: badkamer_licht_uit

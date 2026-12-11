@@ -18,7 +18,12 @@
       state: 'on'
   action:
     service: light.turn_on
-    entity_id: light.zolder_kantoor
+    entity_id: 
+      - light.zolder_kantoor
+    data:
+      transition: 1
+      brightness_pct: 100
+      color_temp_kelvin: 2700
 
 - alias: geen beweging studeerkamer
   id: geen_beweging_studeerkamer
@@ -52,4 +57,5 @@
             state: 'on'
   action:
     service: light.turn_off
-    entity_id: light.zolder_kantoor
+    entity_id: 
+      - light.zolder_kantoor

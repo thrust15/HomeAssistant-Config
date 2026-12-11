@@ -113,6 +113,8 @@ blueprint:
 variables:
   light_brightness_var: !input light_brightness
   light_brightness_int: '{{(light_brightness_var | float(default=0) * 2.55) | round(0) }}'
+  light_color_temp_mired: !input light_color_temperature
+  light_color_temp_kelvin: '{{ (1000000 / (light_color_temp_mired | float(370))) | round(0) | int }}'
   turn_light_off: !input turn_light_off
   blocker_entity_1: !input blocker_entity_1
   blocker_entity_2: !input blocker_entity_2
@@ -138,9 +140,7 @@ trigger:
   - platform: numeric_state
     entity_id: !input illuminance_entity 
     above: !input high_illuminance_threshold
-  - platform: homeassistant
-    event: start
-
+    
 action:
   - choose:
     - conditions:
@@ -169,6 +169,9 @@ action:
       - condition: numeric_state
         entity_id: !input illuminance_entity
         below: !input low_illuminance_threshold
+      - condition: state
+        entity_id: !input motion_entity
+        state: "on"
       sequence:
         - condition: or
           conditions:
@@ -177,13 +180,13 @@ action:
             - condition: or
               conditions:
               - condition: template
-                value_template: "{{ states[blocker_entity_1].state == 'on' }}"
+                value_template: "{{ is_state(blocker_entity_1, 'on') }}"
               - condition: template
                 value_template: "{{ blocker_entity_1 == none }}"
             - condition: or
               conditions:
               - condition: template
-                value_template: "{{ states[person_1].state == 'home' }}"
+                value_template: "{{ is_state(person_1, 'home') }}"
               - condition: template
                 value_template: "{{ person_1 == none }}"
           - condition: and
@@ -191,18 +194,18 @@ action:
             - condition: or
               conditions:
               - condition: template
-                value_template: "{{ states[blocker_entity_2].state == 'on' }}"
+                value_template: "{{ is_state(blocker_entity_2, 'on') }}"
               - condition: template
                 value_template: "{{ blocker_entity_2 == none }}"
             - condition: or
               conditions:
               - condition: template
-                value_template: "{{ states[person_2].state == 'home' }}"
+                value_template: "{{ is_state(person_2, 'home') }}"
               - condition: template
                 value_template: "{{ person_2 == none }}"
         - service: light.turn_on
           target: !input light_target
           data:
-            color_temp: !input 'light_color_temperature'
+            color_temp_kelvin: "{{ light_color_temp_kelvin }}"
             brightness: "{{light_brightness_int}}"
             transition: 1

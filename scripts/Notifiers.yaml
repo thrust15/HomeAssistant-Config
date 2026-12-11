@@ -53,33 +53,109 @@ plastic_bak_notificatie:
 
 wasmachine:
   sequence:
-    - condition: state
-      entity_id: input_select.wasmachine_state
-      state: 'Klaar'
-      for:
-        minutes: 1
-    - condition: state
-      entity_id: group.actief
-      state: 'on'
-    - service: tts.google_translate_say
-      entity_id: media_player.woonkamer_google_home
-      data:
-        message: "De wasmachine is klaar"
-        language: "nl"
-    - service: light.turn_on
-      entity_id: light.kast_spot
-      data:
-        color_name: 'magenta'
-    - service: telegram_bot.send_message
-      data:
-        message: 'De wasmachine is klaar'
-        target: !secret telegram_notification_chat_id
-    - condition: state
-      entity_id: binary_sensor.woonkamer_donker
-      state: 'off'
-    - service: light.turn_on
-      entity_id: light.kast_spot
-      data:
-        brightness: 255
+    - condition: or
+      conditions:
+        - alias: "Wasmachine is klaar"
+          condition: state
+          entity_id: input_select.wasmachine_state
+          state: "Klaar"
+        - alias: "Droger is klaar"
+          condition: state
+          entity_id: input_select.droger_state
+          state: "Klaar"
+    # Licht-actie per scenario (exclusief)
+    - choose:
+        # 1) Beide klaar: Blue
+        - conditions:
+            - condition: state
+              entity_id: input_select.wasmachine_state
+              state: "Klaar"
+            - condition: state
+              entity_id: input_select.droger_state
+              state: "Klaar"
+            - condition: state
+              entity_id: group.actief
+              state: "on"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.kast_spot
+              data:
+                color_name: "Blue"
+        # 2) Alleen wasmachine klaar: magenta
+        - conditions:
+            - condition: state
+              entity_id: input_select.wasmachine_state
+              state: "Klaar"
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: input_select.droger_state
+                  state: "Klaar"
+            - condition: state
+              entity_id: group.actief
+              state: "on"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.kast_spot
+              data:
+                color_name: "magenta"
+        # 3) Alleen droger klaar: aqua (geen TTS/Telegram)
+        - conditions:
+            - condition: state
+              entity_id: input_select.droger_state
+              state: "Klaar"
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: input_select.wasmachine_state
+                  state: "Klaar"
+            - condition: state
+              entity_id: group.actief
+              state: "on"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.kast_spot
+              data:
+                color_name: "aqua"
+      default: []
+
+    - parallel:
+      - sequence:  # Eénmalige notificaties (werken voor 'allebei klaar' én 'alleen wasmachine klaar')
+        - condition: state
+          entity_id: input_select.wasmachine_state
+          state: "Klaar"
+          for:
+            minutes: 1
+        - condition: state
+          entity_id: group.actief
+          state: "on"
+        - service: tts.google_translate_say
+          target:
+            entity_id: media_player.woonkamer_google_home
+          data:
+            message: "De wasmachine is klaar"
+            language: "nl"
+        - service: telegram_bot.send_message
+          data:
+            message: "De wasmachine is klaar"
+            target: !secret telegram_notification_chat_id
+
+    # Optioneel: maximale helderheid als het niet donker is
+      - sequence:
+        - condition: state
+          entity_id: binary_sensor.woonkamer_donker
+          state: "off"
+        - condition: state
+          entity_id: group.actief
+          state: "on"
+        - service: light.turn_on
+          target:
+            entity_id: light.kast_spot
+          data:
+            brightness: 255
+
 
 

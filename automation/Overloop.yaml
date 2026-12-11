@@ -2,7 +2,7 @@
 # - alias: Overloop licht aan indien beweging
 #   trigger:
 #     - platform: state
-#       entity_id: binary_sensor.overloop
+#       entity_id: binary_sensor.overloop_sensor_occupancy
 #       from: 'off'
 #       to: 'on'
 #   action: 
@@ -16,7 +16,7 @@
 #           nightlight
 #           {% endif %}
 #     - condition: numeric_state
-#       entity_id: sensor.overloop_licht
+#       entity_id: sensor.overloop_sensor_illuminance
 #       below: 20
 #     - service: light.turn_on
 #       entity_id: light.overloop_lamp
@@ -31,7 +31,7 @@
 # - alias: Overloop licht uit geen beweging
 #   trigger:
 #     - platform: state
-#       entity_id: binary_sensor.overloop
+#       entity_id: binary_sensor.overloop_sensor_occupancy
 #       from: 'on'
 #       to: 'off'
 #   action: 
@@ -44,7 +44,7 @@
   trigger: 
     - platform: state
       entity_id: 
-        - binary_sensor.overloop
+        - binary_sensor.overloop_sensor_occupancy
         - binary_sensor.zolder_overloop
   action:
     - alias: "Which lights need to turn on?"
@@ -54,7 +54,7 @@
           conditions:
             - alias: "Overloop has motion"
               condition: state
-              entity_id: binary_sensor.overloop
+              entity_id: binary_sensor.overloop_sensor_occupancy
               state: "off"
             - alias: "Overloop has motion"
               condition: state
@@ -71,7 +71,7 @@
           conditions:
             - alias: "Overloop has motion"
               condition: state
-              entity_id: binary_sensor.overloop
+              entity_id: binary_sensor.overloop_sensor_occupancy
               state: "on"
             - alias: "Overloop has motion"
               condition: state
@@ -85,13 +85,13 @@
                     data_template:
                       profile: >
                         {% if (states.group.wakker.state == 'on') %}
-                        relax
+                        reading
                         {% else %}
                         nightlight
                         {% endif %}
                   - alias: "is dark"
                     condition: numeric_state
-                    entity_id: sensor.overloop_licht
+                    entity_id: sensor.overloop_sensor_illuminance
                     below: 10
                   - alias: "turn on hallway light"
                     service: light.turn_on
@@ -100,14 +100,14 @@
                     data_template:
                       profile: >
                         {% if (states.group.wakker.state == 'on') %}
-                        relax
+                        reading
                         {% else %}
                         nightlight
                         {% endif %}
               - sequence:
                   - alias: "is dark"
                     condition: numeric_state
-                    entity_id: sensor.zolder_overloop_licht
+                    entity_id: sensor.zolder_overloop_sensor_illuminance
                     below: 20
                   - alias: "turn on attic light"
                     service: light.turn_on
@@ -120,7 +120,7 @@
           conditions:
             - alias: "Overloop has motion"
               condition: state
-              entity_id: binary_sensor.overloop
+              entity_id: binary_sensor.overloop_sensor_occupancy
               state: "on"
             - alias: "Overloop has motion"
               condition: state
@@ -134,13 +134,13 @@
                     data_template:
                       profile: >
                         {% if (states.group.wakker.state == 'on') %}
-                        relax
+                        reading
                         {% else %}
                         nightlight
                         {% endif %}
                   - alias: "is dark"
                     condition: numeric_state
-                    entity_id: sensor.overloop_licht
+                    entity_id: sensor.overloop_sensor_illuminance
                     below: 10
                   - alias: "turn on hallway light"
                     service: light.turn_on
@@ -149,7 +149,7 @@
                     data_template:
                       profile: >
                         {% if (states.group.wakker.state == 'on') %}
-                        relax
+                        reading
                         {% else %}
                         nightlight
                         {% endif %}
@@ -163,7 +163,7 @@
                         - light.zolder_overloop_4
                   - alias: "is dark"
                     condition: numeric_state
-                    entity_id: sensor.zolder_overloop_licht
+                    entity_id: sensor.zolder_overloop_sensor_illuminance
                     below: 20
                   - alias: "turn on attic light"
                     service: light.turn_on
@@ -181,7 +181,7 @@
           conditions:
             - alias: "Overloop has motion"
               condition: state
-              entity_id: binary_sensor.overloop
+              entity_id: binary_sensor.overloop_sensor_occupancy
               state: "off"
             - alias: "Overloop has motion"
               condition: state
@@ -194,7 +194,7 @@
                     entity_id: light.trap
                   - alias: "is dark"
                     condition: numeric_state
-                    entity_id: sensor.overloop_licht
+                    entity_id: sensor.overloop_sensor_illuminance
                     below: 10
                   - alias: "turn on hall light"
                     service: light.turn_on
@@ -203,14 +203,14 @@
                     data_template:
                       profile: >
                         {% if (states.group.wakker.state == 'on') %}
-                        relax
+                        reading
                         {% else %}
                         nightlight
                         {% endif %}
               - sequence:
                   - alias: "is dark"
                     condition: numeric_state
-                    entity_id: sensor.zolder_overloop_licht
+                    entity_id: sensor.zolder_overloop_sensor_illuminance
                     below: 20
                   - alias: "turn on attic light"
                     service: light.turn_on

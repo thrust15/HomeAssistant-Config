@@ -14,8 +14,6 @@ homeassistant:
   customize: !include customize.yaml
   external_url: !secret base_url
   internal_url: http://192.168.1.15:8123
-  allowlist_external_dirs:
-    - /media/security
   country: NL
 
 logger:
@@ -36,29 +34,6 @@ config:
 
 wake_on_lan:
 
-# Store changes in InfluxDB
-influxdb:
-  host: a0d7b954-influxdb
-  port: 8086
-  database: home_assistant
-  username: !secret influxdb_username
-  password: !secret influxdb_password
-  max_retries: 3
-  default_measurement: state
-
-http:
-  # Secrets are defined in the file secrets.yaml
-  #api_password: !secret http_password
-  # Uncomment this if you are using SSL/TLS, running in Docker container, etc.
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 172.16.0.0/12
-    - 192.168.1.0/24
-      #  trusted_networks:
-      #    - !secret home_ip
-  ip_ban_enabled: true
-  #  login_attempts_threshold: 5
-
 # Checks for available updates
 # Note: This component will send some information about your system to
 # the developers to assist with development of Home Assistant.
@@ -66,9 +41,6 @@ http:
 # https://home-assistant.io/blog/2016/10/25/explaining-the-updater/
   # Optional, allows Home Assistant developers to focus on popular components.
   # include_used_components: true
-
-# Discover some devices automatically
-discovery:
 
 # Allows you to issue voice commands from the frontend in enabled browsers
 conversation:
@@ -94,6 +66,31 @@ sensor: !include_dir_merge_list sensor/
 
 # Enables the ios component
 ios:
+  actions:
+    - name: Fien Vitamines
+      background_color: "#a832a2"
+      label:
+        text: "Fien vitamines"
+        color: "#ffffff"
+      icon:
+        icon: mdi:eyedropper
+        color: "#ffffff"
+    - name: Planten water
+      background_color: "#305e27"
+      label:
+        text: "Planten water"
+        color: "#ffffff"
+      icon:
+        icon: mdi:sprout
+        color: "#ffffff"
+    - name: Robbie keuken
+      background_color: "#1c478c"
+      label: 
+        text: Robbie keuken
+        color: "#ffffff"
+      icon:
+        icon: mdi:robot-vacuum
+        color: "#ffffff"
 
 # Text to speech
 tts:
@@ -107,12 +104,6 @@ light:
   - platform: switch
     name: Hal
     entity_id: switch.hal_verlichting
-  # - platform: switch
-  #   name: Kerstboom
-  #   entity_id: switch.kerstboom
-  # - platform: switch
-  #   name: Kerstverlichting Achtertuin
-  #   entity_id: switch.kerstverlichting_achtertuin
   - platform: group
     name: licht groep woonkamer
     entities:
@@ -134,23 +125,8 @@ light:
 #         command:
 #           - raw:Z6VTAJ0BAADDAQAAbAMAAGgKAACwSQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjIQERIRIREREREBAREQERERIhEUEjIRERIRIREAEREQERERERERIgEQE=
 
-telegram_bot:
-  - platform: webhooks
-    api_key: !secret telegram_api_key
-    allowed_chat_ids:
-      - !secret telegram_chat_id
-      - !secret telegram_security_chat_id
-      - !secret telegram_notification_chat_id
-      - !secret telegram_dionne_chat_id
-
 #Setting up notifications
 notify:
-  - name: Nik telegram
-    platform: telegram
-    chat_id: !secret telegram_chat_id
-  - name: Security telegram
-    platform: telegram
-    chat_id: !secret telegram_security_chat_id
   - name: all ios
     platform: group
     services:
@@ -171,6 +147,21 @@ alarm_control_panel:
     trigger_time: 60
     arming_time: 0
     delay_time: 0
+
+rest_command:
+  nik_uptimekuma:
+    url: !secret uptime_kuma_link
+
+panel_custom:
+  - name: addons
+    sidebar_title: Addons
+    sidebar_icon: mdi:cog-transfer
+    js_url: /api/hassio/app/entrypoint.js
+    url_path: "hassio/dashboard"
+    embed_iframe: true
+    require_admin: true
+    config:
+      ingress: core_configurator
 
 zone: !include zones.yaml
 input_select: !include input_select.yaml

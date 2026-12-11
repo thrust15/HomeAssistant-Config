@@ -1,8 +1,8 @@
 home_climate:
   sequence:
-#    - condition: state
-#      entity_id: binary_sensor.achterdeur
-#      state: 'off'
+    - condition: state
+      entity_id: binary_sensor.achterdeur_sensor_contact
+      state: 'off'
     - condition: state
       entity_id: alarm_control_panel.home_alarm
       state: 'disarmed'

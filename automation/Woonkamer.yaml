@@ -20,11 +20,8 @@
       entity_id: counter.robbie_runs_after_emptying_dustbin
       above: 9
   action:
-    - alias: "go to bin"
-      service: mqtt.publish
-      data:
-        topic: Robbie/Robbie/GoToLocationCapability/go/set
-        payload: 2e2ff133-96ac-4fa6-b471-e01d53103232
+    - alias: "Robbie goes to the bin"
+      service: script.robbie_go_to_bin
     - alias: "reset counter"
       service: counter.reset
       target:
@@ -43,3 +40,204 @@
     target:
       entity_id: input_boolean.robbie_klaar_vandaag
   mode: single
+
+- id: handle_tag_scan
+  alias: "Handle Tag Scan"
+  initial_state: false   # reader gone; tags kept for a future reader (2026-10-09)
+  mode: single
+  # Hide warnings when triggered while in delay.
+  max_exceeded: silent
+  variables:
+    # Map scanner device ID to media player entity ID
+    media_players:
+      37a94e78b89d29710796c7e49bfb5af2: media_player.woonkamer
+    # Map tag ID to content
+    tags:
+      # Hokey Pokey
+      04-08-B7-3A-EF-6E-81:
+        media_content_id: spotify:track:08q4tuqqWZjpzFhmEHqTZL
+        media_content_type: music
+      # Hoofd Schouders Knie en Teen
+      04-73-64-3A-EF-6E-81:
+        media_content_id: spotify:track:7bGdfZMspyqe4nkvD6NQYv
+        media_content_type: music
+      # Olifantje in het bos
+      04-0A-A4-3A-EF-6E-80:
+        media_content_id: spotify:track:5jKwMfSmujJrhtBlQKdr8K
+        media_content_type: music
+      # De molen
+      04-22-BF-3A-EF-6E-80:
+        media_content_id: spotify:track:4V8yyqXZsz2E7nl9qWbeCy
+        media_content_type: music
+      # Tsjoe Tsjoe WA
+      04-8F-84-3A-EF-6E-80:
+        media_content_id: spotify:track:2rpjjF5SCzd9aveo1sAP8D
+        media_content_type: music
+      # Vliegerlied
+      f64bf4d0-20f6-947d-5abf-7fd0e6eb2f1a:
+        media_content_id: spotify:track:06fKW4UH4HlT4zYMXQdbJL
+        media_content_type: music
+      04-75-B6-3A-EF-6E-81:
+        media_content_id: spotify:track:06fKW4UH4HlT4zYMXQdbJL
+        media_content_type: music
+      # Ze kunnen zeggen wat ze willen
+      04-4A-51-3A-EF-6E-80:
+        media_content_id: spotify:track:4KyeObn4RXDbAVcRrwIQ3x
+        media_content_type: music
+      # Baby shark
+      04-77-A9-3A-EF-6E-81:
+        media_content_id: spotify:track:5ygDXis42ncn6kYG14lEVG
+        media_content_type: music
+      # In de maneschijn
+      04-60-AC-3A-EF-6E-81:
+        media_content_id: spotify:track:686CeHyFm4tnwJnaaFps6m
+        media_content_type: music
+      # Bewegen is gezond
+      04-16-84-3A-EF-6E-81:
+        media_content_id: spotify:track:3U2FMlenYkTKN6Dyb3STda
+        media_content_type: music
+  trigger:
+    platform: event
+    event_type: tag_scanned
+  condition:
+    # Test that we support this device and tag
+    - "{{ trigger.event.data.tag_id in tags }}"
+    - "{{ trigger.event.data.device_id in media_players }}"
+  action:
+    - variables:
+        media_player_entity_id: "{{ media_players[trigger.event.data.device_id] }}"
+        media_content_id: "{{ tags[trigger.event.data.tag_id].media_content_id }}"
+        media_content_type: "{{ tags[trigger.event.data.tag_id].media_content_type }}"
+    - service: media_player.play_media
+      target:
+        entity_id: "{{ media_player_entity_id }}"
+      data:
+        media_content_id: "{{ media_content_id }}"
+        media_content_type: "{{ media_content_type }}"
+        enqueue: play
+    - delay: 2 # timeout before we allow processing next scan
+
+- alias: Kerstboom modus
+  id: kerstboom_modus
+  description: >-
+    Rainbow when only Nik is home, sparkles when Dionne is home,
+    off when asleep (alarm armed_home/night) or away.
+  mode: restart
+  trigger:
+    - platform: state
+      entity_id:
+        - person.nik
+        - person.dionne
+        - alarm_control_panel.home_alarm
+      to: ~
+    - platform: homeassistant
+      event: start
+  action:
+    - choose:
+        - alias: "Asleep or away: off"
+          conditions:
+            - condition: or
+              conditions:
+                - condition: state
+                  entity_id: alarm_control_panel.home_alarm
+                  state:
+                    - armed_home
+                    - armed_night
+                    - armed_away
+                - condition: and
+                  conditions:
+                    - condition: not
+                      conditions:
+                        - condition: state
+                          entity_id: person.nik
+                          state: home
+                    - condition: not
+                      conditions:
+                        - condition: state
+                          entity_id: person.dionne
+                          state: home
+          sequence:
+            - alias: "Leave it on sparkles so it never starts as rainbow for Dionne"
+              if:
+                - condition: state
+                  entity_id: light.kerstboom
+                  state: "on"
+              then:
+                - service: mqtt.publish
+                  data:
+                    topic: zigbee2mqtt/Kerstboom/set
+                    payload: >-
+                      {"effect": {"effect": "sparkles", "speed": 1, "colors": [
+                      {"r": 255, "g": 166, "b": 77},
+                      {"r": 255, "g": 191, "b": 153},
+                      {"r": 255, "g": 179, "b": 102}]}}
+                - delay: 2
+            - service: light.turn_off
+              target:
+                entity_id: light.kerstboom
+        - alias: "Dionne home: sparkles"
+          conditions:
+            - condition: state
+              entity_id: person.dionne
+              state: home
+          sequence:
+            - alias: "On + effect in one command, so the old effect never shows"
+              service: mqtt.publish
+              data:
+                topic: zigbee2mqtt/Kerstboom/set
+                payload: >-
+                  {"state": "ON", "effect": {"effect": "sparkles", "speed": 1, "colors": [
+                  {"r": 255, "g": 166, "b": 77},
+                  {"r": 255, "g": 191, "b": 153},
+                  {"r": 255, "g": 179, "b": 102}]}}
+        - alias: "Only Nik home: rainbow"
+          conditions:
+            - condition: state
+              entity_id: person.nik
+              state: home
+          sequence:
+            - service: mqtt.publish
+              data:
+                topic: zigbee2mqtt/Kerstboom/set
+                payload: '{"state": "ON"}'
+            - delay: 1
+            - service: mqtt.publish
+              data:
+                topic: zigbee2mqtt/Kerstboom/set
+                payload: '{"effect": {"effect": "rainbow", "speed": 50}}'
+
+- alias: Kerstboom terug naar sparkles na uitzetten
+  id: kerstboom_rearm_sparkles
+  description: >-
+    The tree flashes its last effect when it turns on. If someone (dashboard,
+    Node-RED) turns it off while it may be on rainbow, briefly switch it to
+    sparkles and off again, so it never starts as rainbow for Dionne.
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: light.kerstboom
+      from: "on"
+      to: "off"
+  condition:
+    - alias: "Turned off by a person or Node-RED, not by an HA automation"
+      condition: template
+      value_template: "{{ trigger.to_state.context.user_id is not none }}"
+    - alias: "Dionne not home, so it may have been on rainbow"
+      condition: not
+      conditions:
+        - condition: state
+          entity_id: person.dionne
+          state: home
+  action:
+    - service: mqtt.publish
+      data:
+        topic: zigbee2mqtt/Kerstboom/set
+        payload: >-
+          {"state": "ON", "effect": {"effect": "sparkles", "speed": 1, "colors": [
+          {"r": 255, "g": 166, "b": 77},
+          {"r": 255, "g": 191, "b": 153},
+          {"r": 255, "g": 179, "b": 102}]}}
+    - delay: 3
+    - service: light.turn_off
+      target:
+        entity_id: light.kerstboom

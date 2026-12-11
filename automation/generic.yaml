@@ -23,8 +23,9 @@
     platform: state
     entity_id: sensor.myip
   action:
-    - service: notify.nik_telegram
+    - action: notify.send_message
+      target:
+        entity_id: notify.nik_798509278
       data:
         title: 'Thuis IP veranderd'
-      data_template:
         message: 'Het ip is veranderd van {{trigger.from_state.state}} to {{trigger.to_state.state}}'

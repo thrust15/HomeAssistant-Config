@@ -1,0 +1,23 @@
+# Moved from binary_sensor/*.yaml (legacy platform: template) on 2026-10-09.
+- binary_sensor:
+    - name: Doorbell rang
+      default_entity_id: binary_sensor.recentdoorbell
+      state: '{{is_state("binary_sensor.doorbell", "on")}}'
+      delay_off:
+        minutes: 5
+    - name: Nik actief thuis
+      default_entity_id: binary_sensor.nik_actief
+      state: '{{ (states.person.nik.state == "home") and (states.input_boolean.nik_wakker.state == "on") }}'
+    - name: Dionne actief thuis
+      default_entity_id: binary_sensor.dionne_actief
+      state: '{{ (states.person.dionne.state == "home") and (states.input_boolean.dionne_wakker.state == "on") }}'
+    - name: Studeerkamer Donker
+      unique_id: studeerkamer_donker
+      state: '{{ (states.sensor.studeerkamer_sensor_illuminance.state | float(default=0) < 10) or ((states.sensor.studeerkamer_sensor_illuminance.state | float(default=0) < 30) and (states.light.zolder_kantoor.state == "on")) }}'
+    - name: Monitor on
+      unique_id: monitor_on
+      device_class: power
+      state: '{{states("sensor.monitor_studeerkamer_power") | float(default=0) >= 10 }}'
+    - name: Woonkamer Donker
+      default_entity_id: binary_sensor.woonkamer_donker
+      state: '{{ (states.sensor.woonkamer_woonkamer_sensor_light_sensor_light_level.state | float(default=0) < 10) or ((states.sensor.woonkamer_woonkamer_sensor_light_sensor_light_level.state | float(default=0) < 20) and (states.light.bakkerskast.state == "on")) }}'

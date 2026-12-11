@@ -6,8 +6,10 @@
       action: rotate_sideways_clockwise
       entity_id: spin_remote.spin_1
   action:
-    - service: notify.nik_telegram
-      data_template:
+    - action: notify.send_message
+      target:
+        entity_id: notify.nik_798509278
+      data:
         title: 'spin'
         message: '{{trigger.event.data.action}}'
     - service: climate.set_temperature
@@ -23,8 +25,10 @@
       action: rotate_sideways_counterclockwise
       entity_id: spin_remote.spin_1
   action:
-    - service: notify.nik_telegram
-      data_template:
+    - action: notify.send_message
+      target:
+        entity_id: notify.nik_798509278
+      data:
         title: 'spin'
         message: '{{trigger.event.data.action}}'
     - service: climate.set_temperature

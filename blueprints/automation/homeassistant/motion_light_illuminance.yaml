@@ -81,6 +81,8 @@ blueprint:
 variables:
   light_brightness_var: !input light_brightness
   light_brightness_int: '{{(light_brightness_var | float(default=0) * 2.55) | round(0) }}'
+  light_color_temp_mired: !input light_color_temperature
+  light_color_temp_kelvin: '{{ (1000000 / (light_color_temp_mired | float(370))) | round(0) | int }}'
   turn_light_off: !input turn_light_off
 
 mode: queued
@@ -129,9 +131,12 @@ action:
       - condition: numeric_state
         entity_id: !input illuminance_entity
         below: !input low_illuminance_threshold
+      - condition: state
+        entity_id: !input motion_entity
+        state: "on"
       sequence:
         - service: light.turn_on
           target: !input light_target
           data:
-            color_temp: !input 'light_color_temperature'
+            color_temp_kelvin: "{{ light_color_temp_kelvin }}"
             brightness: "{{light_brightness_int}}"

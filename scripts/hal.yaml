@@ -3,33 +3,20 @@ doorbellsound:
     - condition: state
       entity_id: group.bewoners
       state: 'home'
-    - service: sonos.snapshot
-      entity_id: media_player.studeerkamer
     - service: media_player.play_media
-      entity_id:
-        - media_player.woonkamer_google_home
-        - media_player.studeerkamer
+      entity_id: media_player.woonkamer_google_home
       data_template:
         media_content_type: music
         media_content_id: !secret doorbellurl
-    - delay:
-        seconds: 5
-    - service: sonos.restore
-      entity_id: media_player.studeerkamer
 cameradoorbell:
   sequence:
-    - service: camera.snapshot
-      entity_id: camera.frontyard
-      data:
-        #move to media folder for security
-        filename: /config/www/frontdoor.jpg
+    # The app loads the image through HA with its own login,
+    # so no snapshot has to be put in the public www folder.
     - service: notify.all_ios
       data:
         message: "Ding dong"
         data:
-          attachment:
-            content-type: jpeg
-            url: !secret frontdoorurl
+          image: /api/camera_proxy/camera.front
 doorbellpause:
   sequence:
     - condition: state
@@ -62,21 +49,17 @@ sonos_say:
     - service: sonos.snapshot
       entity_id:
         - media_player.slaapkamer
-        - media_player.strijkkamer
     - service: media_player.unjoin
       entity_id:
         - media_player.slaapkamer
-        - media_player.strijkkamer
     - service: media_player.volume_set
       entity_id:
         - media_player.slaapkamer
-        - media_player.strijkkamer
       data_template:
         volume_level: "{{ volume }}"
     - service: tts.google_translate_say
       entity_id:
         - media_player.slaapkamer
-        - media_player.strijkkamer
       data_template:
         message: "{{ message }}"
         language: nl
@@ -84,4 +67,3 @@ sonos_say:
     - service: sonos.restore
       entity_id:
         - media_player.slaapkamer
-        - media_player.strijkkamer

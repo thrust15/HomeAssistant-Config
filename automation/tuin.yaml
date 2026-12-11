@@ -26,15 +26,32 @@
     entity_id: binary_sensor.overkapping
     from: "off"
     to: "on"
+    id: motion
   - platform: state
     entity_id: binary_sensor.overkapping
     from: "on"
     to: "off"
     for:
       minutes: 15
+    id: no_motion
   condition: []
   action:
   - choose:
+    - conditions:
+      - condition: trigger
+        id: motion
+      - alias: "light is on"
+        condition: state
+        entity_id: light.overkapping
+        state: "on"
+      sequence:
+        - service: light.turn_on
+          target:
+            entity_id: light.overkapping
+          data:
+            transition: 5
+            color_temp_kelvin: 2703
+            brightness_pct: 100
     - conditions:
       - condition: sun
         after: sunrise
@@ -48,6 +65,7 @@
           id:
             - back_person_detected
             - no_back_person_detected
+            - motion
       - service: light.turn_off
         target:
           entity_id: light.overkapping
@@ -78,7 +96,7 @@
               entity_id: light.overkapping
             data:
               transition: 1
-              color_temp: 370
+              color_temp_kelvin: 2703
               brightness_pct: 100
         default:
         - alias: "turn light off"
@@ -88,7 +106,7 @@
           data:
             transition: 5
     default:
-    - alias: "Full strength or half"
+    - alias: "default to half strength"
       choose:
       - conditions:
           - alias: "no motion"
@@ -103,16 +121,8 @@
               entity_id: light.overkapping
             data:
               transition: 5
-              color_temp: 370
+              color_temp_kelvin: 2703
               brightness_pct: 50
-      default:
-        - service: light.turn_on
-          target:
-            entity_id: light.overkapping
-          data:
-            transition: 5
-            color_temp: 370
-            brightness_pct: 100
   mode: single
 
 - id: '161147196724'
@@ -147,7 +157,7 @@
       sequence:
       - service: light.turn_off
         target:
-          entity_id: light.achtertuin
+          entity_id: "{{ ['light.achtertuin'] + (['light.kerstverlichting_achtertuin'] if has_value('light.kerstverlichting_achtertuin') else []) }}"
         data:
           transition: 5
     - conditions:
@@ -172,23 +182,79 @@
           sequence:
           - service: light.turn_on
             target:
-              entity_id: light.achtertuin
+              entity_id: "{{ ['light.achtertuin'] + (['light.kerstverlichting_achtertuin'] if has_value('light.kerstverlichting_achtertuin') else []) }}"
             data:
               transition: 1
-              color_temp: 370
+              color_temp_kelvin: 2703
               brightness_pct: 100
         default:
           - service: light.turn_off
             target:
-              entity_id: light.achtertuin
+              entity_id: "{{ ['light.achtertuin'] + (['light.kerstverlichting_achtertuin'] if has_value('light.kerstverlichting_achtertuin') else []) }}"
             data:
               transition: 5
     default:
     - service: light.turn_on
       target:
-        entity_id: light.achtertuin
+        entity_id: "{{ ['light.achtertuin'] + (['light.kerstverlichting_achtertuin'] if has_value('light.kerstverlichting_achtertuin') else []) }}"
       data:
         transition: 5
-        color_temp: 370
+        color_temp_kelvin: 2703
         brightness_pct: 60
   mode: single
+
+- id: voordeur_verlichting
+  alias: Voordeur verlichting
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.front_person_occupancy
+    from: "off"
+    to: "on"
+  - platform: state
+    entity_id: binary_sensor.front_person_occupancy
+    from: "on"
+    to: "off"
+    for:
+      minutes: 2
+  - platform: sun
+    event: sunrise
+    offset: "00:00:00"
+  - platform: sun
+    event: sunset
+    offset: "00:00:00"
+  action:
+  - alias: "Turn on or off the light"
+    choose:
+    - conditions:
+        - alias: "sun is up"
+          condition: state
+          entity_id: sun.sun
+          state: "above_horizon"
+      sequence:
+        - alias: "turn off front door light"
+          service: light.turn_off
+          target:
+            entity_id: light.voordeur_lamp
+          data:
+            transition: 10
+    - conditions:
+        - alias: "Person at the door"
+          condition: state
+          entity_id: binary_sensor.front_person_occupancy
+          state: "on"
+      sequence:
+        - alias: "turn on light full"
+          service: light.turn_on
+          target:
+            entity_id: light.voordeur_lamp
+          data:
+            transition: 1
+            brightness_pct: 100
+    default:
+        - alias: "turn on light dimmed"
+          service: light.turn_on
+          target:
+            entity_id: light.voordeur_lamp
+          data:
+            transition: 10
+            brightness_pct: 30

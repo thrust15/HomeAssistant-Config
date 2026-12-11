@@ -15,7 +15,7 @@
     data:
       brightness_pct: 60
       transition: 3
-      color_temp: 425
+      color_temp_kelvin: 2353
 
 - alias: Hal licht uit geen beweging
   trigger:

@@ -72,92 +72,88 @@
       option: Aan
 
 - alias: 'Wasmachine klaar'
+  id: wasmachine_droger_script_trigger
   trigger:
-    platform: state
-    entity_id: input_select.wasmachine_state
-    to: 'Klaar'
-    for:
-      minutes: 1
+    - platform: state
+      entity_id: input_select.wasmachine_state
+      to: 'Klaar'
+      for:
+        minutes: 1
+    - platform: state
+      entity_id: input_select.droger_state
+      to: 'Klaar'
+    - platform: state
+      entity_id: input_select.droger_state
+      from: 'Klaar'
+    - platform: state
+      entity_id: input_select.wasmachine_state
+      from: 'Klaar'
   action:
-    service: script.turn_on
-    entity_id: script.wasmachine
+    - service: script.turn_on
+      target:
+        entity_id: script.wasmachine
 
-- alias: 'Reset wasmachine'
-  id: reset_wasmachine
+- alias: 'Reset witgoed'
+  id: reset_witgoed
   trigger:
-    platform: state
-    entity_id: input_select.wasmachine_state
-    from: 'Klaar'
+    - platform: state
+      entity_id: input_select.wasmachine_state
+      from: 'Klaar'
+    - platform: state
+      entity_id: input_select.droger_state
+      from: 'Klaar'
+  condition:
+    # Beide NIET 'Klaar' -> dan pas terugzetten naar bank-stand
+    - condition: template
+      value_template: >
+        {{ states('input_select.wasmachine_state') != 'Klaar'
+           and states('input_select.droger_state') != 'Klaar' }}
   action:
-    - alias: "hoe kopieer ik de lamp"
+    - alias: "Kopieer lampstatus van bank"
       choose:
-      - conditions:
-          - condition: state
-            entity_id: light.bank
-            state: 'off'
-        sequence:
-          - service: light.turn_off
-            entity_id: light.kast_spot
-      - conditions:
-          - condition: state
-            entity_id: light.bank
-            state: 'on'
-        sequence:
-          - alias: "choose alias (name)"
-            choose:
-            - conditions:
-                  condition: state
-                  entity_id: light.bank
-                  attribute: color_mode
-                  state: color_temp
-              sequence:
-                    service: light.turn_on
-                    entity_id: light.kast_spot
-                    data_template:
-                      brightness: '{{state_attr("light.bank", "brightness")}}'
-                      color_temp: '{{state_attr("light.bank", "color_temp")}}'
-            - conditions:
-                  condition: state
-                  entity_id: light.bank
-                  attribute: color_mode
-                  state: xy
-              sequence:
-                    service: light.turn_on
-                    entity_id: light.kast_spot
-                    data_template:
-                      brightness: '{{state_attr("light.bank", "brightness")}}'
-                      xy_color: ['{{state_attr("light.bank", "xy_color")[0]}}','{{state_attr("light.bank", "xy_color")[1]}}']
+        - conditions:
+            - condition: state
+              entity_id: light.bank
+              state: 'off'
+          sequence:
+            - service: light.turn_off
+              target:
+                entity_id: light.kast_spot
 
-- alias: 'Reset wasmachine licht donker'
-  id: reset_wasmachine_licht_donker
-  trigger:
-    platform: state
-    entity_id: input_select.wasmachine_state
-    from: 'Klaar'
-  condition:
-    condition: state
-    entity_id: light.bank
-    state: 'on'
-  action:
-    service: light.turn_on
-    entity_id: light.kast_spot
-    data_template:
-      brightness: '{{states.light.bank.attributes.brightness}}'
-      color_temp: '{{states.light.bank.attributes.color_temp}}'
-      xy_color: ['{{states.light.bank.attributes.xy_color[0]|float(default=0)}}','{{states.light.bank.attributes.xy_color[1]|float(default=0)}}']
+        - conditions:
+            - condition: state
+              entity_id: light.bank
+              state: 'on'
+          sequence:
+            - choose:
+                # Witmodus (color_temp)
+                - conditions:
+                    - condition: state
+                      entity_id: light.bank
+                      attribute: color_mode
+                      state: 'color_temp'
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.kast_spot
+                      data:
+                        brightness: "{{ state_attr('light.bank', 'brightness') }}"
+                        color_temp_kelvin: "{{ state_attr('light.bank', 'color_temp_kelvin') }}"
 
-- alias: 'Reset wasmachine licht niet donker'
-  trigger:
-    platform: state
-    entity_id: input_select.wasmachine_state
-    from: 'Klaar'
-  condition:
-    condition: state
-    entity_id: light.bank
-    state: 'off'
-  action:
-    service: light.turn_off
-    entity_id: light.kast_spot
+                # Kleur via xy
+                - conditions:
+                    - condition: state
+                      entity_id: light.bank
+                      attribute: color_mode
+                      state: 'xy'
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.kast_spot
+                      data:
+                        brightness: "{{ state_attr('light.bank', 'brightness') }}"
+                        xy_color: ['{{state_attr("light.bank", "xy_color")[0]}}','{{state_attr("light.bank", "xy_color")[1]}}']
+      default: []
 
 - alias: 'Bescherming overbelasting droger en wasmachine'
   trigger:
@@ -179,49 +175,125 @@
     service: switch.turn_on
     entity_id: switch.droger
 
-# - alias: 'droger status'
-#   id: droger-status
-#   trigger:
-#     - platform: numeric_state
-#       entity_id: sensor.droger_power
-#       above: 100
-#       id: highpower
-#     - platform: numeric_state
-#       entity_id: sensor.droger_power
-#       below: 0.1
-#       id: nopower
-#     - platform: state
-#       entity_id: binary_sensor.droger_deursensor_contact
-#       to: 'on'
-#       id: dooropen
-#     - platform: numeric_state
-#       entity_id: sensor.droger_power
-#       above: 0.1
-#       id: lowpower
-#     - platform: state
-#       entity_id: input_select.droger_state
-#       to: 'Klaar'
-#       for:
-#         minutes: 1
-#       id: done
-#   action:    
-#     - alias: "In welke staat is de droger?"
-#       choose:
-#       - conditions:
-#           condition: trigger
-#           id: highpower
-#         sequence:
-#           service: input_select.select_option
-#           data:
-#             entity_id: input_select.droger_state
-#             option: Draait
-#       - conditions:
-#           condition
-#         sequence:
-#           action
-#       - conditions:
-#           condition
-#         sequence:
-#           action
-#       default:
-#           action
+- alias: "Droger status (enkelvoudig, hoofdletters)"
+  id: droger_status_single
+  mode: single
+
+  trigger:
+    - id: power_above_100
+      platform: numeric_state
+      entity_id: sensor.droger_power
+      above: 100
+    - id: power_below_10_for_50s
+      platform: numeric_state
+      entity_id: sensor.droger_power
+      below: 10
+      for:
+        seconds: 50
+    - id: power_above_0_1
+      platform: numeric_state
+      entity_id: sensor.droger_power
+      above: 0.1
+    - id: power_below_0_1
+      platform: numeric_state
+      entity_id: sensor.droger_power
+      below: 0.1
+    - id: door_state
+      platform: state
+      entity_id: binary_sensor.droger_deur_contact
+
+  action:
+    - choose:
+        # 1) Deur open -> altijd naar Aan/Uit op basis van 0,1 W
+        - conditions:
+            - condition: state
+              entity_id: binary_sensor.droger_deur_contact
+              state: "on"
+          sequence:
+            - choose:
+                - conditions:
+                    - condition: numeric_state
+                      entity_id: sensor.droger_power
+                      above: 0.1
+                  sequence:
+                    - service: input_select.select_option
+                      target:
+                        entity_id: input_select.droger_state
+                      data:
+                        option: "Aan"
+                - conditions:
+                    - condition: numeric_state
+                      entity_id: sensor.droger_power
+                      below: 0.1
+                  sequence:
+                    - service: input_select.select_option
+                      target:
+                        entity_id: input_select.droger_state
+                      data:
+                        option: "Uit"
+              default: []
+
+        # 2) Klaar: alleen bij deze trigger, alleen vanuit 'Draait', en alleen met deur dicht
+        - conditions:
+            - condition: trigger
+              id: power_below_10_for_50s
+            - condition: state
+              entity_id: input_select.droger_state
+              state: "Draait"
+            - condition: state
+              entity_id: binary_sensor.droger_deur_contact
+              state: "off"    # deur dicht
+          sequence:
+            - service: input_select.select_option
+              target:
+                entity_id: input_select.droger_state
+              data:
+                option: "Klaar"
+
+        # 3) Draait: deur dicht en >100 W
+        - conditions:
+            - condition: state
+              entity_id: binary_sensor.droger_deur_contact
+              state: "off"    # deur dicht
+            - condition: numeric_state
+              entity_id: sensor.droger_power
+              above: 100
+          sequence:
+            - service: input_select.select_option
+              target:
+                entity_id: input_select.droger_state
+              data:
+                option: "Draait"
+
+        # 4) Deur dicht -> Aan/Uit op basis van 0,1 W, maar NIET overschrijven als 'Draait' of 'Klaar'
+        - conditions:
+            - condition: state
+              entity_id: binary_sensor.droger_deur_contact
+              state: "off"    # deur dicht
+            - condition: template
+              value_template: >
+                {{ states('input_select.droger_state') not in ['Draait','Klaar'] }}
+          sequence:
+            - choose:
+                - conditions:
+                    - condition: numeric_state
+                      entity_id: sensor.droger_power
+                      above: 0.1
+                  sequence:
+                    - service: input_select.select_option
+                      target:
+                        entity_id: input_select.droger_state
+                      data:
+                        option: "Aan"
+                - conditions:
+                    - condition: numeric_state
+                      entity_id: sensor.droger_power
+                      below: 0.1
+                  sequence:
+                    - service: input_select.select_option
+                      target:
+                        entity_id: input_select.droger_state
+                      data:
+                        option: "Uit"
+              default: []
+      default: []

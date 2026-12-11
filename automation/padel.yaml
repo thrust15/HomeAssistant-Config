@@ -1,0 +1,30 @@
+# Moved out of automations.yaml so the webhook IDs can live in secrets.yaml.
+# Edit here, not in the UI editor.
+- id: '1791798731828'
+  alias: Padel-meldingen (padel-pi-kenny)
+  description: Meldingen van de padel-Pi via SWAG-poort 18443
+  triggers:
+  - trigger: webhook
+    webhook_id: !secret padel_webhook_kenny
+    allowed_methods:
+    - POST
+    local_only: false
+  actions:
+  - action: notify.mobile_app_iphone_van_nik
+    data:
+      title: Padel Pi Kenny · {{ trigger.json.title }}
+      message: '{{ trigger.json.message }}'
+  mode: queued
+- id: '1791831686010'
+  alias: Padel-meldingen (core-services)
+  triggers:
+  - trigger: webhook
+    webhook_id: !secret padel_webhook_core_services
+    allowed_methods:
+    - POST
+    local_only: true
+  actions:
+  - action: notify.mobile_app_iphone_van_nik
+    data:
+      title: core-services · {{ trigger.json.title }}
+      message: '{{ trigger.json.message }}'

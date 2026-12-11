@@ -12,3 +12,52 @@ copy_lamp:
     path: thrust15/copy_lamp.yaml
   mode: single
   icon: mdi:lightbulb-multiple-outline
+robbie_go_to_bin:
+  alias: Robbie go to bin
+  sequence:
+  - service: mqtt.publish
+    data:
+      payload: '{     "zones": [         {             "iterations": 1,             "points":
+        {                 "pA": {                     "x": 3171,                     "y":
+        2677                 },                 "pB": {                     "x": 3196,                     "y":
+        2677                 },                 "pC": {                     "x": 3196,                     "y":
+        2702                 },                 "pD": {                     "x": 3171,                     "y":
+        2702                 }             }         }     ] }'
+      topic: Robbie/Robbie/ZoneCleaningCapability/start/set
+  - wait_for_trigger:
+    - platform: state
+      entity_id:
+      - vacuum.robbie
+      to: returning
+  - service: vacuum.stop
+    data: {}
+    target:
+      entity_id: vacuum.robbie
+  mode: single
+  icon: mdi:robot-vacuum
+'1702237737561':
+  alias: Kerstboom goede stand
+  sequence:
+  - service: mqtt.publish
+    data:
+      qos: 0
+      retain: false
+      payload: '{     "effect": {         "effect": "sparkles",         "speed": 100,         "colors":
+        [             {                 "r": 255,                 "g": 181,                 "b":
+        94             },             {                 "r": 245,                 "g":
+        140,                 "b": 70             },             {                 "r":
+        255,                 "g": 205,                 "b": 145             }         ]     }
+        }'
+      topic: zigbee2mqtt/Kerstboom onderkant/set
+  - service: mqtt.publish
+    data:
+      qos: 0
+      retain: false
+      payload: '{     "effect": {         "effect": "sparkles",         "speed": 100,         "colors":
+        [             {                 "r": 255,                 "g": 181,                 "b":
+        94             },             {                 "r": 245,                 "g":
+        140,                 "b": 70             },             {                 "r":
+        255,                 "g": 205,                 "b": 145             }         ]     }
+        }'
+      topic: zigbee2mqtt/Kerstboom bovenkant/set
+  mode: single
