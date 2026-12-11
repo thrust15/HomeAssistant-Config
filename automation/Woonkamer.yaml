@@ -122,6 +122,7 @@
   description: >-
     Rainbow when only Nik is home, sparkles when Dionne is home,
     off when asleep (alarm armed_home/night) or away.
+    Only acts when the mode changes: resending an effect restarts it.
   mode: restart
   trigger:
     - platform: state
@@ -132,30 +133,20 @@
       to: ~
     - platform: homeassistant
       event: start
+  variables:
+    modus: >-
+      {% if is_state('alarm_control_panel.home_alarm', ['armed_home', 'armed_night', 'armed_away'])
+         or not (is_state('person.nik', 'home') or is_state('person.dionne', 'home')) %}off
+      {%- elif is_state('person.dionne', 'home') %}sparkles
+      {%- else %}rainbow{% endif %}
+  condition:
+    - alias: "Mode changed"
+      condition: template
+      value_template: "{{ modus != states('input_select.kerstboom_modus') }}"
   action:
     - choose:
         - alias: "Asleep or away: off"
-          conditions:
-            - condition: or
-              conditions:
-                - condition: state
-                  entity_id: alarm_control_panel.home_alarm
-                  state:
-                    - armed_home
-                    - armed_night
-                    - armed_away
-                - condition: and
-                  conditions:
-                    - condition: not
-                      conditions:
-                        - condition: state
-                          entity_id: person.nik
-                          state: home
-                    - condition: not
-                      conditions:
-                        - condition: state
-                          entity_id: person.dionne
-                          state: home
+          conditions: "{{ modus == 'off' }}"
           sequence:
             - alias: "Leave it on sparkles so it never starts as rainbow for Dionne"
               if:
@@ -176,10 +167,7 @@
               target:
                 entity_id: light.kerstboom
         - alias: "Dionne home: sparkles"
-          conditions:
-            - condition: state
-              entity_id: person.dionne
-              state: home
+          conditions: "{{ modus == 'sparkles' }}"
           sequence:
             - alias: "On + effect in one command, so the old effect never shows"
               service: mqtt.publish
@@ -191,10 +179,7 @@
                   {"r": 255, "g": 191, "b": 153},
                   {"r": 255, "g": 179, "b": 102}]}}
         - alias: "Only Nik home: rainbow"
-          conditions:
-            - condition: state
-              entity_id: person.nik
-              state: home
+          conditions: "{{ modus == 'rainbow' }}"
           sequence:
             - service: mqtt.publish
               data:
@@ -205,6 +190,11 @@
               data:
                 topic: zigbee2mqtt/Kerstboom/set
                 payload: '{"effect": {"effect": "rainbow", "speed": 50}}'
+    - service: input_select.select_option
+      target:
+        entity_id: input_select.kerstboom_modus
+      data:
+        option: "{{ modus }}"
 
 - alias: Kerstboom terug naar sparkles na uitzetten
   id: kerstboom_rearm_sparkles

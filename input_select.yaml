@@ -49,3 +49,10 @@ tv_activity:
     - Kijk
     - Home
     - NLZiet
+kerstboom_modus:
+  name: Kerstboom modus
+  options:
+    - "off"
+    - sparkles
+    - rainbow
+  icon: mdi:pine-tree
