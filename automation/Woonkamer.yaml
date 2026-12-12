@@ -122,6 +122,7 @@
   description: >-
     Rainbow when only Nik is home, sparkles when Dionne is home,
     off when asleep (alarm armed_home/night) or away.
+    Oppas modus on: always sparkles, whatever the alarm or presence.
     Only acts when the mode changes: resending an effect restarts it.
   mode: restart
   trigger:
@@ -130,12 +131,14 @@
         - person.nik
         - person.dionne
         - alarm_control_panel.home_alarm
+        - input_boolean.oppas_modus
       to: ~
     - platform: homeassistant
       event: start
   variables:
     modus: >-
-      {% if is_state('alarm_control_panel.home_alarm', ['armed_home', 'armed_night', 'armed_away'])
+      {% if is_state('input_boolean.oppas_modus', 'on') %}sparkles
+      {%- elif is_state('alarm_control_panel.home_alarm', ['armed_home', 'armed_night', 'armed_away'])
          or not (is_state('person.nik', 'home') or is_state('person.dionne', 'home')) %}off
       {%- elif is_state('person.dionne', 'home') %}sparkles
       {%- else %}rainbow{% endif %}
@@ -212,12 +215,17 @@
     - alias: "Turned off by a person or Node-RED, not by an HA automation"
       condition: template
       value_template: "{{ trigger.to_state.context.user_id is not none }}"
-    - alias: "Dionne not home, so it may have been on rainbow"
-      condition: not
+    - alias: "Oppas modus on, or Dionne not home so it may have been on rainbow"
+      condition: or
       conditions:
         - condition: state
-          entity_id: person.dionne
-          state: home
+          entity_id: input_boolean.oppas_modus
+          state: "on"
+        - condition: not
+          conditions:
+            - condition: state
+              entity_id: person.dionne
+              state: home
   action:
     - service: mqtt.publish
       data:
@@ -227,6 +235,10 @@
           {"r": 255, "g": 166, "b": 77},
           {"r": 255, "g": 191, "b": 153},
           {"r": 255, "g": 179, "b": 102}]}}
+    - alias: "Oppas modus: keep it on sparkles"
+      condition: state
+      entity_id: input_boolean.oppas_modus
+      state: "off"
     - delay: 3
     - service: light.turn_off
       target:
